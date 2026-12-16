@@ -66,7 +66,7 @@ void makeTrees(std::string_view tokenText, Lexer& lexer){
             func.insert({nextToken ,AST.size()});
             
             writePointer.push(AST.size());
-            AST.push_back(PlaceHolder{});
+            AST.push_back(PlaceHolder{asserts[asserts.size()-1],asserts.size()-1});
     } 
     //assert -> assert tömba ami az assertek gyökerének indexét tárolja
     else if (tokenText == "assert") {
@@ -74,7 +74,7 @@ void makeTrees(std::string_view tokenText, Lexer& lexer){
         asserts.push_back(AST.size());
         
         writePointer.push(AST.size());
-        AST.push_back(PlaceHolder{});
+        AST.push_back(PlaceHolder{asserts[asserts.size()-1],asserts.size()-1});
     } 
     //check-sat -> vége
     else if (tokenText == "check-sat") {
@@ -89,7 +89,7 @@ void buildTree(std::string_view tokenText, Lexer& lexer){
         //ha fügvény
         if(func.find(tokenText)!=func.end())
         {
-            AST[writePointer.top()] = Pointer{func.at(tokenText)};
+            std::get<PlaceHolder>(AST[writePointer.top()]).parent = func.at(tokenText);
             writePointer.pop();
         }
         //deklaráció
@@ -115,6 +115,10 @@ void buildTree(std::string_view tokenText, Lexer& lexer){
             
             //művelet írása 
             AST[writePointer.top()]=BinaryOp{c1,c2,tokenText};
+            std::get<PlaceHolder>(AST[c1]).make(std::get<BinaryOp>(AST[writePointer.top()]).child1,asserts.size()-1);
+            std::get<PlaceHolder>(AST[c2]).make(std::get<BinaryOp>(AST[writePointer.top()]).child2,asserts.size()-1);
+            
+            
             writePointer.pop();
 
             //stacken jelezni h nyitottak a gyerekek
@@ -126,6 +130,7 @@ void buildTree(std::string_view tokenText, Lexer& lexer){
             int c =AST.size();
             AST.push_back(PlaceHolder{});
             AST[writePointer.top()]=UnaryOp{c,tokenText};
+            std::get<PlaceHolder>(AST[c]).make(std::get<UnaryOp>(AST[writePointer.top()]).child,asserts.size()-1);
             writePointer.pop();
             writePointer.push(c);
         }

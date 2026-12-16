@@ -48,14 +48,19 @@ struct BinaryOp {
 };
 
 struct PlaceHolder {
+    int& parent;
+    int next;
+    int treeNumber;
+    PlaceHolder():treeNumber(-1),parent(treeNumber){};
+    PlaceHolder(int& p,int t):parent(p),treeNumber(t){};
+    void make(int& p,int t){
+        parent=p;
+        treeNumber=t;
+    }
     std::string toString() const { return "PlaceHolder"; }
 };
 
-struct Pointer {
-    int p;
-    Pointer(int p) : p(p) {}
-    std::string toString() const { return "Pointer(" + std::to_string(p) + ")"; }
-};
+
 
 
 
@@ -63,7 +68,7 @@ struct Pointer {
 
 std::unordered_map<std::string_view, int> func;
 std::vector<int> asserts;
-std::vector<std::variant<BVLeaf, UnaryOp, BinaryOp,PlaceHolder,Pointer>> AST;
+std::vector<std::variant<BVLeaf, UnaryOp, BinaryOp,PlaceHolder>> AST;
 std::stack<int,std::vector<int>> writePointer;//Az ast nem levéllel lezárt ágait tárolja
 std::unordered_map<std::string_view, bool> OpType={
     {"bvor",1},
