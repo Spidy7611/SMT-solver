@@ -56,6 +56,7 @@ Formula parseCNF(const std::string& filename) {
 #include <string>
 #include "../types/SMTtypes.h"
 #include "../smt/lexer.cpp"
+#include "../smt/bitBlast.cpp"
 
 void makeTrees(std::string_view tokenText, Lexer& lexer){
     std::cout <<"newTree bc "<<tokenText<<"\n";
