@@ -1,3 +1,4 @@
+#pragma once
 #include <variant>
 #include <vector>
 #include <unordered_map>
@@ -48,12 +49,12 @@ struct BinaryOp {
 };
 
 struct PlaceHolder {
-    int& parent;
+    int* parent;
     int next;
     int treeNumber;
-    PlaceHolder():treeNumber(-1),parent(treeNumber){};
-    PlaceHolder(int& p,int t):parent(p),treeNumber(t){};
-    void make(int& p,int t){
+    PlaceHolder():treeNumber(-1),parent(nullptr){};
+    PlaceHolder(int* p,int t):parent(p),treeNumber(t){};
+    void make(int* p,int t){
         parent=p;
         treeNumber=t;
     }
